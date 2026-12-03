@@ -18,7 +18,7 @@ namespace Apps.Lara.Actions;
 public class GlossaryActions(InvocationContext invocationContext, IFileManagementClient fileManagementClient) 
     : Invocable(invocationContext)
 {
-    [Action("Search glossaries", Description = "Search all glossaries accessible to the account")]
+    [Action("Search glossaries", Description = "Searches all glossaries accessible to the account")]
     public async Task<SearchGlossariesResponse> SearchGlossaries()
     {
         var request = new RestRequest("glossaries");
@@ -26,7 +26,7 @@ public class GlossaryActions(InvocationContext invocationContext, IFileManagemen
         return new(response.Content.Select(x => new GlossaryResponse(x)).ToArray());
     }
 
-    [Action("Create glossary", Description = "Create an empty glossary")]
+    [Action("Create glossary", Description = "Creates an empty glossary")]
     public async Task<GlossaryResponse> CreateGlossary([ActionParameter] CreateGlossaryRequest input)
     {
         var request = new RestRequest("glossaries", Method.Post)
@@ -36,7 +36,7 @@ public class GlossaryActions(InvocationContext invocationContext, IFileManagemen
         return new(response.Content);
     }
 
-    [Action("Add or update glossary entry", Description = "Add or replace a specific glossary entry")]
+    [Action("Add or update glossary entry", Description = "Adds or replaces a specific glossary entry")]
     public Task AddOrUpdateGlossaryEntry(
         [ActionParameter] GlossaryIdentifier glossaryIdentifier,
         [ActionParameter] AddOrUpdateGlossaryEntryRequest input)

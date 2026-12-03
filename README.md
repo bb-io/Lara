@@ -42,6 +42,13 @@ You can sign up for a free account at [Lara](https://app.laratranslate.com). 'Ac
 - **Create memory**  Creates a new memory.
 - **Import memory** Imports a memory from a TMX file. Make sure you have created a memory (either manually or through Blackbird) to be able to select a memory to import to.
 
+### Glossaries
+
+- **Search glossaries** Searches all glossaries accessible to the account
+- **Create glossary** Creates an empty glossary
+- **Add or update glossary entry** Adds or replaces a specific glossary entry
+- **Import glossary** Imports terms into a glossary from a CSV or TBX file
+
 ## Example
 
 ![1751616148578](image/README/1751616148578.png)
