@@ -30,8 +30,4 @@ public class TranslateTextRequest : ITranslateTextInput
     [Display("Translation memory IDs")]
     [DataSource(typeof(MemoriesDataHandler))]
     public IEnumerable<string>? MemoryIds { get; set; }
-
-    [Display("Glossary IDs")]
-    [DataSource(typeof(GlossaryDataHandler))]
-    public IEnumerable<string>? GlossaryIds { get; set; }
 }

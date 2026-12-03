@@ -11,6 +11,15 @@ public static class TranslationBodyExtensions
     {
         body.AddDistinctIds("glossaries", glossaryIds);
     }
+    
+    public static void AddReasoning(this Dictionary<string, object> body, string? reasoningEffort)
+    {
+        if (string.IsNullOrWhiteSpace(reasoningEffort))
+            return;
+
+        body["reasoning"] = true;
+        body["effort"] = reasoningEffort;
+    }
 
     private static void AddDistinctIds(this Dictionary<string, object> body, string key, IEnumerable<string>? ids)
     {

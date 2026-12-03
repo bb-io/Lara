@@ -17,6 +17,7 @@ using RestSharp;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.RegularExpressions;
+using Apps.Lara.Model.Request.Translations;
 
 namespace Apps.Lara.Actions;
 
@@ -25,7 +26,9 @@ public class TranslateActions(InvocationContext invocationContext, IFileManageme
 {
     [BlueprintActionDefinition(BlueprintAction.TranslateText)]
     [Action("Translate text", Description = "Translates text")]
-    public async Task<TranslationContent> TranslateText([ActionParameter] TranslateTextRequest input)
+    public async Task<TranslationContent> TranslateText(
+        [ActionParameter] TranslateTextRequest input,
+        [ActionParameter] TranslationSettingsRequest settings)
     {
         var client = new LaraClient(Creds);
         var request = new RestRequest("/translate", Method.Post);
@@ -43,9 +46,13 @@ public class TranslateActions(InvocationContext invocationContext, IFileManageme
 
         if (!string.IsNullOrWhiteSpace(input.Priority))
             body["priority"] = input.Priority!;
+        
+        if (!string.IsNullOrWhiteSpace(settings.Style))
+            body["style"] = settings.Style;
 
         body.AddTranslationMemories(input.MemoryIds);
-        body.AddGlossaries(input.GlossaryIds);
+        body.AddGlossaries(settings.GlossaryIds);
+        body.AddReasoning(settings.ReasoningEffort);
 
         request.AddJsonBody(body);
 
@@ -56,13 +63,15 @@ public class TranslateActions(InvocationContext invocationContext, IFileManageme
 
     [BlueprintActionDefinition(BlueprintAction.TranslateFile)]
     [Action("Translate", Description = "Translates file")]
-    public async Task<FileResponse> TranslateFile([ActionParameter] TranslateFileRequest file)
+    public async Task<FileResponse> TranslateFile(
+        [ActionParameter] TranslateFileRequest file,
+        [ActionParameter] TranslationSettingsRequest settings)
     {
-        if (file.FileTranslationStrategy == "lara") return await TranslateDocumentUsingLara(file);
+        if (file.FileTranslationStrategy == "lara") return await TranslateDocumentUsingLara(file, settings);
 
         try
         {
-            return await TranslateFileUsingBlackbird(file);
+            return await TranslateFileUsingBlackbird(file, settings);
         }
         catch (NotImplementedException)
         {
@@ -70,7 +79,7 @@ public class TranslateActions(InvocationContext invocationContext, IFileManageme
         }
     }
 
-    private async Task<FileResponse> TranslateFileUsingBlackbird([ActionParameter] TranslateFileRequest file)
+    private async Task<FileResponse> TranslateFileUsingBlackbird(TranslateFileRequest file, TranslationSettingsRequest settings)
     {
         await using var fileStream = await fileManagementClient.DownloadAsync(file.File);
         var loadResult = Transformation.Load(fileStream, file.File.Name, file.File.ContentType);
@@ -108,9 +117,13 @@ public class TranslateActions(InvocationContext invocationContext, IFileManageme
                 body["source"] = file.SourceLanguage;
             if (!string.IsNullOrWhiteSpace(file.Priority))
                 body["priority"] = file.Priority;
+        
+            if (!string.IsNullOrWhiteSpace(settings.Style))
+                body["style"] = settings.Style;
             
             body.AddTranslationMemories(file.MemoryIds);
-            body.AddGlossaries(file.GlossaryIds);
+            body.AddGlossaries(settings.GlossaryIds);
+            body.AddReasoning(settings.ReasoningEffort);
             
             if (instructionsList.Any())
                 body["instructions"] = instructionsList.ToArray();
@@ -163,7 +176,7 @@ public class TranslateActions(InvocationContext invocationContext, IFileManageme
         };
     }
 
-    public async Task<FileResponse> TranslateDocumentUsingLara([ActionParameter] TranslateFileRequest file)
+    public async Task<FileResponse> TranslateDocumentUsingLara(TranslateFileRequest file, TranslationSettingsRequest settings)
     {
         var presignedUrlrequest = new RestRequest("/documents/upload-url", Method.Get).AddParameter("filename", file.File.Name);
         var presignedUrlResponse = await Client.ExecuteWithErrorHandling<ContentWrapper<UploadUrlData>>(presignedUrlrequest);
@@ -181,8 +194,12 @@ public class TranslateActions(InvocationContext invocationContext, IFileManageme
         if (!string.IsNullOrWhiteSpace(file.SourceLanguage))
             body["source"] = file.SourceLanguage;
         
+        if (!string.IsNullOrWhiteSpace(settings.Style))
+            body["style"] = settings.Style;
+        
         body.AddTranslationMemories(file.MemoryIds);
-        body.AddGlossaries(file.GlossaryIds);
+        body.AddGlossaries(settings.GlossaryIds);
+        body.AddReasoning(settings.ReasoningEffort);
         
         var postDocumentRequest = new RestRequest("/documents", Method.Post).AddJsonBody(body);
         var postDocumentResponse = await Client.ExecuteWithErrorHandling<ContentWrapper<Document>>(postDocumentRequest);

@@ -1,5 +1,7 @@
 ﻿using Apps.Lara.Actions;
+using Apps.Lara.Constants;
 using Apps.Lara.Model;
+using Apps.Lara.Model.Request.Translations;
 using Blackbird.Applications.Sdk.Common.Files;
 using Tests.Lara.Base;
 
@@ -16,15 +18,17 @@ public class TranslateActionsTests : TestBase
         var textRequest = new TranslateTextRequest
         {
             Text = "Hello, how are you?",
-            Instructions = "Translate as much friendly as possible",
-            TargetLanguage = "es",
+            TargetLanguage = "uk-UA",
             SourceLanguage = "en"
         };
+        var settings = new TranslationSettingsRequest
+        {
+            Style = TranslationStyles.Creative
+        };
 
-        var response = await action.TranslateText(textRequest);
+        var response = await action.TranslateText(textRequest, settings);
 
-        var json = System.Text.Json.JsonSerializer.Serialize(response, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-        Console.WriteLine(json);
+        PrintJsonResult(response);
     }
 
     [TestMethod]
@@ -37,11 +41,11 @@ public class TranslateActionsTests : TestBase
             File = new FileReference { Name = "contentful.html" },
             TargetLanguage = "es-ES",
         };
+        var settings = new TranslationSettingsRequest { };
 
-        var response = await action.TranslateFile( textRequest);
+        var response = await action.TranslateFile(textRequest, settings);
 
-        var json = System.Text.Json.JsonSerializer.Serialize(response, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-        Console.WriteLine(json);
+        PrintJsonResult(response);
     }
 
     [TestMethod]
@@ -51,15 +55,18 @@ public class TranslateActionsTests : TestBase
 
         var textRequest = new TranslateFileRequest
         {
-            File = new FileReference { Name = "contentful.html" },
-            TargetLanguage = "es-ES",
+            File = new FileReference { Name = "test.html" },
+            TargetLanguage = "uk-UA",
             OutputFileHandling = "original",
         };
+        var settings = new TranslationSettingsRequest
+        {
+            Style = TranslationStyles.Creative
+        };
 
-        var response = await action.TranslateFile(textRequest);
+        var response = await action.TranslateFile(textRequest, settings);
 
-        var json = System.Text.Json.JsonSerializer.Serialize(response, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-        Console.WriteLine(json);
+        PrintJsonResult(response);
     }
 
     [TestMethod]
@@ -69,15 +76,15 @@ public class TranslateActionsTests : TestBase
 
         var textRequest = new TranslateFileRequest
         {
-            File = new FileReference { Name = "contentful.html", ContentType = "text/html" },
-            TargetLanguage = "es-ES",
+            File = new FileReference { Name = "test.html", ContentType = "text/html" },
+            TargetLanguage = "uk-UA",
             OutputFileHandling = "original",
             FileTranslationStrategy = "lara"
         };
+        var settings = new TranslationSettingsRequest { };
 
-        var response = await action.TranslateFile(textRequest);
+        var response = await action.TranslateFile(textRequest, settings);
 
-        var json = System.Text.Json.JsonSerializer.Serialize(response, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-        Console.WriteLine(json);
+        PrintJsonResult(response);
     }
 }

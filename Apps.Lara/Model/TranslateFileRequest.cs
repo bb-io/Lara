@@ -36,10 +36,6 @@ public class TranslateFileRequest : ITranslateFileInput
     [DataSource(typeof(MemoriesDataHandler))]
     public IEnumerable<string>? MemoryIds { get; set; }
 
-    [Display("Glossary IDs")]
-    [DataSource(typeof(GlossaryDataHandler))]
-    public IEnumerable<string>? GlossaryIds { get; set; }
-
     [Display("Output file handling", Description = "Determine the format of the output file. The default Blackbird behavior is to convert to XLIFF for future steps."), StaticDataSource(typeof(ProcessFileFormatHandler))]
     public string? OutputFileHandling { get; set; }
 
