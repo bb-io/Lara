@@ -45,6 +45,7 @@ public class TranslateActions(InvocationContext invocationContext, IFileManageme
             body["priority"] = input.Priority!;
 
         body.AddTranslationMemories(input.MemoryIds);
+        body.AddGlossaries(input.GlossaryIds);
 
         request.AddJsonBody(body);
 
@@ -107,7 +108,10 @@ public class TranslateActions(InvocationContext invocationContext, IFileManageme
                 body["source"] = file.SourceLanguage;
             if (!string.IsNullOrWhiteSpace(file.Priority))
                 body["priority"] = file.Priority;
+            
             body.AddTranslationMemories(file.MemoryIds);
+            body.AddGlossaries(file.GlossaryIds);
+            
             if (instructionsList.Any())
                 body["instructions"] = instructionsList.ToArray();
 
@@ -176,8 +180,10 @@ public class TranslateActions(InvocationContext invocationContext, IFileManageme
         };
         if (!string.IsNullOrWhiteSpace(file.SourceLanguage))
             body["source"] = file.SourceLanguage;
+        
         body.AddTranslationMemories(file.MemoryIds);
-
+        body.AddGlossaries(file.GlossaryIds);
+        
         var postDocumentRequest = new RestRequest("/documents", Method.Post).AddJsonBody(body);
         var postDocumentResponse = await Client.ExecuteWithErrorHandling<ContentWrapper<Document>>(postDocumentRequest);
 
