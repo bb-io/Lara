@@ -51,11 +51,15 @@ public class LaraClient : BlackBirdRestClient
     protected override Exception ConfigureErrorException(RestResponse response)
     {
         var error = JsonConvert.DeserializeObject<ErrorResponse>(response.Content);
-        if (error?.Error.Message != null)
-        {
-            return new PluginApplicationException(error.Error.Message);
-        }
-        return new PluginApplicationException(response.ErrorMessage ?? response.ErrorException?.Message ?? response.Content);
+        string? errorMessage = error?.Error.Message;
+
+        if (string.IsNullOrWhiteSpace(errorMessage))
+            return new PluginApplicationException(response.ErrorMessage ?? response.ErrorException?.Message ?? response.Content);
+        
+        if (errorMessage.Contains("operation not allowed", StringComparison.OrdinalIgnoreCase))
+            return new PluginMisconfigurationException("Operation now allowed. Your Lara plan may not include this feature");
+            
+        return new PluginApplicationException(errorMessage);
     }
 
     private void SignRequest(RestRequest request)
